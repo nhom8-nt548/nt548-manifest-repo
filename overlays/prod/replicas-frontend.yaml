@@ -1,0 +1,7 @@
+# Prod: frontend 2 ban sao de chiu tai va khong gian doan khi 1 pod chet
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+spec:
+  replicas: 2
