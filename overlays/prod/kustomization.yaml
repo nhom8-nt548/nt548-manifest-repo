@@ -16,6 +16,7 @@ patches:
       name: frontend-external
 - path: probe-emailservice.yaml
 - path: probe-recommendationservice.yaml
+- path: frontend-message.yaml
 images:
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/adservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/adservice
