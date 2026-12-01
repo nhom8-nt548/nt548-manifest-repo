@@ -1,0 +1,37 @@
+# Canh bao cho Online Boutique. Prometheus doc moi PrometheusRule (ruleSelectorNilUsesHelmValues: false).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: nt548-boutique
+  namespace: monitoring
+spec:
+  groups:
+    - name: nt548-boutique
+      rules:
+        - alert: FrontendHighErrorRate
+          expr: |
+            sum by (k8s_namespace_name) (rate(traces_span_metrics_calls_total{service_name="frontend", span_kind="SPAN_KIND_SERVER", status_code="STATUS_CODE_ERROR"}[2m]))
+            /
+            sum by (k8s_namespace_name) (rate(traces_span_metrics_calls_total{service_name="frontend", span_kind="SPAN_KIND_SERVER"}[2m]))
+            > 0.05
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Frontend {{ $labels.k8s_namespace_name }} loi tren 5%"
+            description: "Ti le request loi cua frontend o {{ $labels.k8s_namespace_name }} la {{ $value | humanizePercentage }} trong 2 phut."
+        - alert: FrontendSlow
+          expr: |
+            histogram_quantile(0.95, sum by (le, k8s_namespace_name) (rate(traces_span_metrics_duration_milliseconds_bucket{service_name="frontend", span_kind="SPAN_KIND_SERVER"}[5m]))) > 1000
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Frontend {{ $labels.k8s_namespace_name }} p95 tren 1 giay"
+        - alert: PodCrashLooping
+          expr: max by (namespace, pod) (kube_pod_container_status_waiting_reason{namespace=~"staging|prod", reason="CrashLoopBackOff"}) > 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Pod {{ $labels.pod }} ({{ $labels.namespace }}) CrashLoopBackOff"
