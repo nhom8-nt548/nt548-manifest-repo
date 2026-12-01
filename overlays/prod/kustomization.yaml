@@ -51,3 +51,6 @@ images:
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/shippingservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/shippingservice
   newTag: 2b8d4e4
+
+components:
+- ../../components/tracing
