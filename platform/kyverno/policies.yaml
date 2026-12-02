@@ -1,4 +1,6 @@
 # Chinh sach registry: Audit o staging (chi ghi nhan), prod chuyen Enforce o buoc 7.1
+# Image ung dung do Jenkins build nam o repo "boutique".
+# Repo "app" chi chua ai-agent (namespace aiops, khong thuoc policy nay).
 apiVersion: kyverno.io/v1
 kind: ClusterPolicy
 metadata:
@@ -12,21 +14,23 @@ spec:
           - resources: {kinds: [Pod], namespaces: [staging]}
       validate:
         failureAction: Audit
-        message: "Staging chi chay image tu Artifact Registry cua nhom, image goc cua Google, redis hoac busybox."
+        message: "Staging chi chay image tu Artifact Registry cua nhom (boutique), image goc cua Google, redis hoac busybox."
         pattern:
           spec:
             =(initContainers):
-              - image: "asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/app/* | us-central1-docker.pkg.dev/google-samples/* | us-central1-docker.pkg.dev/online-boutique-ci/* | busybox:*"
+              - image: "asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/* | us-central1-docker.pkg.dev/google-samples/* | us-central1-docker.pkg.dev/online-boutique-ci/* | busybox:*"
             containers:
-              - image: "asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/app/* | us-central1-docker.pkg.dev/google-samples/* | us-central1-docker.pkg.dev/online-boutique-ci/* | redis:*"
+              - image: "asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/* | us-central1-docker.pkg.dev/google-samples/* | us-central1-docker.pkg.dev/online-boutique-ci/* | redis:*"
     - name: prod-registries
       match:
         any:
           - resources: {kinds: [Pod], namespaces: [prod]}
       validate:
         failureAction: Audit   # buoc 7.1 doi thanh Enforce
-        message: "Prod chi chay image da qua CI trong Artifact Registry cua nhom (va redis)."
+        message: "Prod chi chay image da qua CI trong Artifact Registry cua nhom (boutique), redis va busybox (init)."
         pattern:
           spec:
+            =(initContainers):
+              - image: "asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/* | busybox:*"
             containers:
-              - image: "asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/app/* | redis:*"
+              - image: "asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/* | redis:*"
