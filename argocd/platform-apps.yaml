@@ -1,0 +1,100 @@
+# Cac Argo CD Application cho thu muc platform/ (truoc day apply tay).
+# Chi apply file nay MOT LAN bang tay: kubectl apply -f argocd/platform-apps.yaml
+# prune: false -> xoa file trong Git KHONG xoa tai nguyen dang chay (an toan cho Kyverno, Gateway).
+# Khong dat finalizer -> xoa Application cung khong xoa tai nguyen.
+# Khong quan ly: Helm release (kps, loki, tempo, alloy, otel-collector) va Secret ai-agent-secrets.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-namespaces
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/nhom8-nt548/nt548-manifest-repo.git
+    targetRevision: main
+    path: platform/namespaces
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated: {prune: false, selfHeal: true}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-kyverno
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/nhom8-nt548/nt548-manifest-repo.git
+    targetRevision: main
+    path: platform/kyverno
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kyverno
+  syncPolicy:
+    automated: {prune: false, selfHeal: true}
+    syncOptions:
+      - ServerSideApply=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-aiops
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/nhom8-nt548/nt548-manifest-repo.git
+    targetRevision: main
+    path: platform/aiops
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: aiops
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jqPathExpressions:
+        - '.spec.template.metadata.annotations."kubectl.kubernetes.io/restartedAt"'
+  syncPolicy:
+    automated: {prune: false, selfHeal: true}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-monitoring-rules
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/nhom8-nt548/nt548-manifest-repo.git
+    targetRevision: main
+    path: platform/monitoring
+    directory:
+      include: 'prometheus-rules.yaml'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated: {prune: false, selfHeal: true}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-gateway
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/nhom8-nt548/nt548-manifest-repo.git
+    targetRevision: main
+    path: platform/gateway
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gateway-infra
+  syncPolicy:
+    automated: {prune: false, selfHeal: true}
+    syncOptions:
+      - CreateNamespace=true
