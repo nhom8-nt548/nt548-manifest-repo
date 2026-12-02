@@ -43,6 +43,23 @@ prometheus:
         memory: 1Gi
 
 alertmanager:
+  config:
+    route:
+      receiver: "null"
+      group_by: ["alertname", "k8s_namespace_name"]
+      group_wait: 10s
+      group_interval: 5m
+      repeat_interval: 4h
+      routes:
+        - receiver: ai-agent
+          matchers:
+            - 'alertname=~"FrontendHighErrorRate|FrontendSlow|PodCrashLooping"'
+    receivers:
+      - name: "null"
+      - name: ai-agent
+        webhook_configs:
+          - url: http://ai-agent.aiops.svc.cluster.local:8080/webhook
+            send_resolved: false
   alertmanagerSpec:
     resources:
       requests:
