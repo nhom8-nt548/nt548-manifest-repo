@@ -1,0 +1,28 @@
+# Canary cho frontend o prod. Muon template tu Deployment "frontend" (workloadRef):
+# Rollout tao pod moi, roi thu nho Deployment cu ve 0 dan dan -> khong gian doan web.
+# Canary chia theo so pod: 3 replica -> 1/3 (33%), 2/3 (67%), 3/3 (100%).
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: frontend
+spec:
+  replicas: 3
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: frontend
+  workloadRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: frontend
+    scaleDown: progressively
+  strategy:
+    canary:
+      maxSurge: 1          # moi lan chi tao them toi da 1 pod -> vua quota prod
+      maxUnavailable: 0    # luon giu du pod phuc vu
+      steps:
+        - setWeight: 33
+        - pause: {duration: 2m}
+        - setWeight: 67
+        - pause: {duration: 2m}
+        - setWeight: 100
