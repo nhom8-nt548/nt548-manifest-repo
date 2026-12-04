@@ -7,6 +7,7 @@ resources:
 - healthcheck.yaml
 - rollout-frontend.yaml
 - backendpolicy.yaml
+- networkpolicy.yaml
   # Bo Service LoadBalancer cua ban goc: dung chung Gateway boutique-gw
 patches:
 - patch: |-
