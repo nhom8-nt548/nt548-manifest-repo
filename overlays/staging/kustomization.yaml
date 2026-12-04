@@ -15,6 +15,12 @@ patches:
       name: frontend-external
 - path: probe-emailservice.yaml
 - path: probe-recommendationservice.yaml
+# A2: PriorityClass staging-low
+- target: {kind: Deployment}
+  patch: |-
+    - op: add
+      path: /spec/template/spec/priorityClassName
+      value: staging-low
 images:
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/adservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/adservice
