@@ -1,0 +1,13 @@
+# A3b: Cloud Armor "cloudflare-only" (tao bang gcloud): chi IP Cloudflare duoc vao, con lai 403.
+# Chong viec goi thang IP Gateway de vuot qua Cloudflare.
+apiVersion: networking.gke.io/v1
+kind: GCPBackendPolicy
+metadata:
+  name: frontend-armor
+spec:
+  default:
+    securityPolicy: cloudflare-only
+  targetRef:
+    group: ""
+    kind: Service
+    name: frontend
