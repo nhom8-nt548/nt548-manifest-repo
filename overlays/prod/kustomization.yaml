@@ -17,6 +17,12 @@ patches:
 - path: probe-emailservice.yaml
 - path: probe-recommendationservice.yaml
 - path: frontend-message.yaml
+# A2: PriorityClass prod-high
+- target: {kind: Deployment}
+  patch: |-
+    - op: add
+      path: /spec/template/spec/priorityClassName
+      value: prod-high
 # A1b: prod chi chay tren prod-pool (label env=prod, taint env=prod:NoSchedule)
 - target: {kind: Deployment}
   patch: |-
