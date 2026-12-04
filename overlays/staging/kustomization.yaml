@@ -5,6 +5,7 @@ resources:
 - ../../base
 - httproute.yaml
 - healthcheck.yaml
+- rollout-frontend.yaml
   # Bo Service LoadBalancer cua ban goc: dung chung Gateway boutique-gw
 patches:
 - patch: |-
@@ -15,6 +16,7 @@ patches:
       name: frontend-external
 - path: probe-emailservice.yaml
 - path: probe-recommendationservice.yaml
+- path: frontend-message.yaml
 # A2: PriorityClass staging-low
 - target: {kind: Deployment}
   patch: |-

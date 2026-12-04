@@ -1,0 +1,14 @@
+# Phien ban v2 cua frontend: hien thong bao dau trang (FRONTEND_MESSAGE, xem handlers.go:46).
+# Doi template -> Rollout tao revision moi -> chay canary 33% -> 67% -> 100%.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+spec:
+  template:
+    spec:
+      containers:
+        - name: server
+          env:
+            - name: FRONTEND_MESSAGE
+              value: "Nhom 8 NT548 - phien ban v2 (canary demo)"
