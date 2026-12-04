@@ -1,6 +1,7 @@
-# 1 Gateway (= 1 Load Balancer cua Google) dung chung cho staging va prod.
-# Nhat gan HTTPRoute cua tung moi truong vao Gateway nay (hostnames:
-#   nhom8.hocmang.io.vn -> prod, nhom8-staging.hocmang.io.vn -> staging).
+# 1 Gateway (= 1 Load Balancer cua Google, IP tinh "boutique-ip") dung chung cho staging va prod.
+# A3: tach 2 listener theo ten mien. Moi listener CHI nhan HTTPRoute tu dung namespace cua no,
+#   -> route o staging khong the gianh ten mien prod (va nguoc lai).
+# KHONG ghi IP that vao repo (repo public, lo IP goc = vuot qua Cloudflare).
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
@@ -10,15 +11,33 @@ spec:
   gatewayClassName: gke-l7-global-external-managed
   addresses:
     - type: NamedAddress
-      value: boutique-ip            # IP tinh 136.82.160.26
+      value: boutique-ip
   listeners:
-    - name: https
+    - name: https-prod
       protocol: HTTPS
       port: 443
+      hostname: nhom8.hocmang.io.vn
       tls:
         mode: Terminate
         certificateRefs:
-          - name: cloudflare-origin-cert   # Secret tao o buoc 4.1-5, khong nam trong Git
+          - name: cloudflare-origin-cert   # Secret tao tay, khong nam trong Git
       allowedRoutes:
         namespaces:
-          from: All
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: prod
+    - name: https-staging
+      protocol: HTTPS
+      port: 443
+      hostname: nhom8-staging.hocmang.io.vn
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: cloudflare-origin-cert
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              kubernetes.io/metadata.name: staging
