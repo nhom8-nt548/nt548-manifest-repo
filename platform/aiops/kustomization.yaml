@@ -5,4 +5,4 @@ resources:
 images:
 - name: ai-agent
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/ai-agent
-  newTag: 3d9f18c
+  newTag: e64f21d
