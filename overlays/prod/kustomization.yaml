@@ -9,6 +9,9 @@ resources:
 - backendpolicy.yaml
 - networkpolicy.yaml
   # Bo Service LoadBalancer cua ban goc: dung chung Gateway boutique-gw
+# A2: PriorityClass prod-high
+# A1b: prod chi chay tren prod-pool (label env=prod, taint env=prod:NoSchedule)
+# A1b: prod khong can traffic gia
 patches:
 - patch: |-
     $patch: delete
@@ -19,22 +22,21 @@ patches:
 - path: probe-emailservice.yaml
 - path: probe-recommendationservice.yaml
 - path: frontend-message.yaml
-# A2: PriorityClass prod-high
-- target: {kind: Deployment}
-  patch: |-
+- patch: |-
     - op: add
       path: /spec/template/spec/priorityClassName
       value: prod-high
-# A1b: prod chi chay tren prod-pool (label env=prod, taint env=prod:NoSchedule)
-- target: {kind: Deployment}
-  patch: |-
+  target:
+    kind: Deployment
+- patch: |-
     - op: add
       path: /spec/template/spec/nodeSelector
       value: {env: prod}
     - op: add
       path: /spec/template/spec/tolerations
       value: [{key: env, operator: Equal, value: prod, effect: NoSchedule}]
-# A1b: prod khong can traffic gia
+  target:
+    kind: Deployment
 - patch: |-
     $patch: delete
     apiVersion: apps/v1
@@ -50,37 +52,37 @@ patches:
 images:
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/adservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/adservice
-  newTag: v0.1.0
+  newTag: v0.1.2
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/cartservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/cartservice
-  newTag: v0.1.0
+  newTag: v0.1.2
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/checkoutservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/checkoutservice
-  newTag: v0.1.0
+  newTag: v0.1.2
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/currencyservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/currencyservice
-  newTag: v0.1.0
+  newTag: v0.1.2
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/emailservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/emailservice
-  newTag: v0.1.0
+  newTag: v0.1.2
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/frontend
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/frontend
-  newTag: v0.1.0
+  newTag: v0.1.2
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/loadgenerator
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/loadgenerator
-  newTag: v0.1.0
+  newTag: v0.1.2
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/paymentservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/paymentservice
-  newTag: v0.1.0
+  newTag: v0.1.2
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/productcatalogservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/productcatalogservice
-  newTag: v0.1.0
+  newTag: v0.1.2
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/recommendationservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/recommendationservice
-  newTag: v0.1.0
+  newTag: v0.1.2
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/shippingservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/shippingservice
-  newTag: v0.1.0
+  newTag: v0.1.2
 
 components:
 - ../../components/tracing
