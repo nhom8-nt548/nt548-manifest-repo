@@ -1,4 +1,4 @@
-# Chinh sach registry: Audit o staging (chi ghi nhan), prod chuyen Enforce o buoc 7.1
+# Chinh sach registry: Audit o staging (chi ghi nhan), prod da chuyen Enforce (buoc 7.1)
 # Image ung dung do Jenkins build nam o repo "boutique".
 # Repo "app" chi chua ai-agent (namespace aiops, khong thuoc policy nay).
 apiVersion: kyverno.io/v1
@@ -26,7 +26,7 @@ spec:
         any:
           - resources: {kinds: [Pod], namespaces: [prod]}
       validate:
-        failureAction: Audit   # buoc 7.1 doi thanh Enforce
+        failureAction: Enforce   # buoc 7.1: prod chan image ngoai registry cua nhom
         message: "Prod chi chay image da qua CI trong Artifact Registry cua nhom (boutique), redis va busybox (init)."
         pattern:
           spec:
