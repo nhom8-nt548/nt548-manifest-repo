@@ -23,7 +23,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: ai-agent
-          image: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/app/ai-agent:v5
+          image: ai-agent
           ports:
             - containerPort: 8080
           env:
