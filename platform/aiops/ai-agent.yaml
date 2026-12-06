@@ -32,10 +32,6 @@ spec:
             - {name: TEMPO_URL, value: "http://tempo.monitoring.svc.cluster.local:3200"}
             - {name: WINDOW_MINUTES, value: "10"}
             - {name: LLM_MODEL, value: "openai/gpt-oss-120b"}
-            - name: LLM_API_KEY
-              valueFrom: {secretKeyRef: {name: ai-agent-secrets, key: LLM_API_KEY}}
-            - name: SLACK_WEBHOOK
-              valueFrom: {secretKeyRef: {name: ai-agent-secrets, key: SLACK_WEBHOOK}}
           readinessProbe:
             httpGet: {path: /healthz, port: 8080}
             initialDelaySeconds: 3
@@ -53,9 +49,12 @@ spec:
             capabilities: {drop: ["ALL"]}
           volumeMounts:
             - {name: tmp, mountPath: /tmp}
+            - {name: secrets, mountPath: /etc/ai-agent-secrets, readOnly: true}
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: secrets
+          secret: {secretName: ai-agent-secrets}
 ---
 apiVersion: v1
 kind: Service
