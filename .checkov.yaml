@@ -16,4 +16,3 @@ skip-check:
   - CKV_K8S_11   # như trên
   - CKV_K8S_12   # như trên
   - CKV_K8S_13   # như trên
-  - CKV_K8S_35   # ai-agent doc LLM_API_KEY/SLACK_WEBHOOK tu Secret ai-agent-secrets (tao tay, khong co trong repo) qua secretKeyRef; TODO doi sang mount file (can sua main.py)
