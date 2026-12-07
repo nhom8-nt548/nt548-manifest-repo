@@ -1,12 +1,48 @@
-# Chinh sach registry: Audit o staging (chi ghi nhan), prod da chuyen Enforce (buoc 7.1)
+# Chinh sach registry (A5: tach theo namespace de Kyverno sap khong keo sap moi thu).
+# - restrict-image-registries (giu ten cu vi platform-kyverno prune=false): CHI prod, Enforce,
+#   failurePolicy Fail -> Kyverno sap thi prod KHONG tao duoc pod moi (fail-closed, co chu dich).
+# - restrict-image-registries-staging: CHI staging, Audit, failurePolicy Ignore
+#   -> Kyverno sap thi staging van tao pod binh thuong.
+# matchConditions: webhook cua moi policy chi nhan request cua dung namespace,
+#   nen webhook Fail cua prod khong anh huong monitoring/argocd/aiops...
 # Image ung dung do Jenkins build nam o repo "boutique".
-# Repo "app" chi chua ai-agent (namespace aiops, khong thuoc policy nay).
 apiVersion: kyverno.io/v1
 kind: ClusterPolicy
 metadata:
   name: restrict-image-registries
 spec:
   background: true
+  webhookConfiguration:
+    failurePolicy: Fail
+    matchConditions:
+      - name: chi-namespace-prod
+        expression: "request.namespace == 'prod'"
+  rules:
+    - name: prod-registries
+      match:
+        any:
+          - resources: {kinds: [Pod], namespaces: [prod]}
+      validate:
+        failureAction: Enforce   # buoc 7.1: prod chan image ngoai registry cua nhom
+        message: "Prod chi chay image da qua CI trong Artifact Registry cua nhom (boutique), redis va busybox (init)."
+        pattern:
+          spec:
+            =(initContainers):
+              - image: "asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/* | busybox:*"
+            containers:
+              - image: "asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/* | redis:*"
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: restrict-image-registries-staging
+spec:
+  background: true
+  webhookConfiguration:
+    failurePolicy: Ignore
+    matchConditions:
+      - name: chi-namespace-staging
+        expression: "request.namespace == 'staging'"
   rules:
     - name: staging-registries
       match:
@@ -21,16 +57,3 @@ spec:
               - image: "asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/* | us-central1-docker.pkg.dev/google-samples/* | us-central1-docker.pkg.dev/online-boutique-ci/* | busybox:*"
             containers:
               - image: "asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/* | us-central1-docker.pkg.dev/google-samples/* | us-central1-docker.pkg.dev/online-boutique-ci/* | redis:*"
-    - name: prod-registries
-      match:
-        any:
-          - resources: {kinds: [Pod], namespaces: [prod]}
-      validate:
-        failureAction: Enforce   # buoc 7.1: prod chan image ngoai registry cua nhom
-        message: "Prod chi chay image da qua CI trong Artifact Registry cua nhom (boutique), redis va busybox (init)."
-        pattern:
-          spec:
-            =(initContainers):
-              - image: "asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/* | busybox:*"
-            containers:
-              - image: "asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/* | redis:*"
