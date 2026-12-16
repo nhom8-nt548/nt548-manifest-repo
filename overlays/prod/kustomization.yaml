@@ -52,37 +52,37 @@ patches:
 images:
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/adservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/adservice
-  newTag: v0.1.4
+  newTag: v0.1.3
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/cartservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/cartservice
-  newTag: v0.1.4
+  newTag: v0.1.3
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/checkoutservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/checkoutservice
-  newTag: v0.1.4
+  newTag: v0.1.3
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/currencyservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/currencyservice
-  newTag: v0.1.4
+  newTag: v0.1.3
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/emailservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/emailservice
-  newTag: v0.1.4
+  newTag: v0.1.3
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/frontend
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/frontend
-  newTag: v0.1.4
+  newTag: v0.1.3
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/loadgenerator
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/loadgenerator
-  newTag: v0.1.4
+  newTag: v0.1.3
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/paymentservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/paymentservice
-  newTag: v0.1.4
+  newTag: v0.1.3
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/productcatalogservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/productcatalogservice
-  newTag: v0.1.4
+  newTag: v0.1.3
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/recommendationservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/recommendationservice
-  newTag: v0.1.4
+  newTag: v0.1.3
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/shippingservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/shippingservice
-  newTag: v0.1.4
+  newTag: v0.1.3
 
 components:
 - ../../components/tracing
