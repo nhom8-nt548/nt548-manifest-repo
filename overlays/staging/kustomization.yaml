@@ -9,6 +9,7 @@ resources:
 - backendpolicy.yaml
 - networkpolicy.yaml
   # Bo Service LoadBalancer cua ban goc: dung chung Gateway boutique-gw
+# A2: PriorityClass staging-low
 patches:
 - patch: |-
     $patch: delete
@@ -19,12 +20,12 @@ patches:
 - path: probe-emailservice.yaml
 - path: probe-recommendationservice.yaml
 - path: frontend-message.yaml
-# A2: PriorityClass staging-low
-- target: {kind: Deployment}
-  patch: |-
+- patch: |-
     - op: add
       path: /spec/template/spec/priorityClassName
       value: staging-low
+  target:
+    kind: Deployment
 images:
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/adservice
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/adservice
@@ -43,7 +44,7 @@ images:
   newTag: 2b8d4e4
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/frontend
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/frontend
-  newTag: 2b8d4e4
+  newTag: 2118ddf
 - name: us-central1-docker.pkg.dev/online-boutique-ci/microservices-demo/loadgenerator
   newName: asia-southeast1-docker.pkg.dev/project-d833ce9b-518c-4957-bad/boutique/loadgenerator
   newTag: 2b8d4e4
